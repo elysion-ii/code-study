@@ -1,10 +1,10 @@
-# C# アプリ作成の教科書 ② 発展編（綺麗な書き方と省略記法）
+# C# アプリ作成の教科書 ② 発展編（綺麗な書き方へのステップアップ）
 
-> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) で動くものを書けるようになったあとに、**「壊れにくく読みやすいモダンな C#」へ書き換える判断基準**と、**他人のコードに出てくる省略記法を基礎編の形に戻して読む力**を身につけること。
+> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) で動くものを書けるようになったあとに、**「壊れにくく読みやすいモダンな C#」へ書き換える判断基準**を身につけること。
 >
 > - **引き方**:
 >   - 自分のコードを綺麗に直したいとき → **第1章**（基礎編の部品 → 綺麗な部品）
->   - 読んでいるコードの省略記法が分からないとき → **第2章**（省略した書き方 → 基礎編の形）
+>   - 他人のコードの記号・省略記法・暗黙ルールを読みたいとき → **[④ 読み方編（`04-reading.md`）](./04-reading.md)**
 > - **コードの見方**: 基礎編と同じく、**宣言 → 作成 → 操作 → `Console.WriteLine`（`// 出力: ...` 付き）** で値の変化が見える形にしています。
 
 ---
@@ -23,7 +23,6 @@
   - [1-8. 非同期処理を途中で止められるようにする（CancellationToken）](#1-8-非同期処理を途中で止められるようにするcancellationtoken)
   - [1-9. JSON からデータベースへ移行する（SQLite のパラメータ化とトランザクション）](#1-9-json-からデータベースへ移行するsqlite-のパラメータ化とトランザクション)
   - [1-10. フォルダ分割と公開範囲の引き締め（機能単位・internal・sealed）](#1-10-フォルダ分割と公開範囲の引き締め機能単位internalsealed)
-- [第2章 省略した書き方 → 基礎編（省略しない形）の逆引き表](#第2章-省略した書き方--基礎編省略しない形の逆引き表)
 
 ---
 
@@ -416,6 +415,68 @@ Console.WriteLine("実装B（初期1冊あり＋追加）税込合計: " + servi
 // 出力: 実装B（初期1冊あり＋追加）税込合計: 880円
 ```
 
+#### 非同期メソッドを含む `interface` のルール（`Task` / `CancellationToken` / ダミー実装）
+
+外部通信や DB 問い合わせを `interface` として切り出すときは、同期メソッドと次の点が異なります。
+
+| 項目 | ルールと理由 |
+|---|---|
+| **アクセス修飾子の省略** | `interface` 内のメソッドにアクセス修飾子を書かないと、自動で `public` になります（実装クラス側では `public` が必須です） |
+| **`async` キーワード** | `interface` には処理本体 `{ }` がないため **`async` は書けません**（実装側で `await` を使う場合だけ `async` を付けます） |
+| **命名とキャンセル引数** | `Task` / `Task<T>` を返すメソッドは末尾に `Async` を付け、省略できるよう `CancellationToken ct = default` を受けます |
+| **テスト用ダミー実装** | 通信せず固定値を返すときは、`async` を付けず `Task.FromResult(固定値)` または `Task.CompletedTask` をそのまま返せます |
+
+```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+// 1. 定義（public も async も書かない）
+public interface IServerClock
+{
+    Task<DateTime> NowAsync(CancellationToken ct = default);
+}
+
+// 2. 実装A：実際に await して取得する実装（中で await するので async を付ける）
+public sealed class DelayedClock : IServerClock
+{
+    public async Task<DateTime> NowAsync(CancellationToken ct = default)
+    {
+        await Task.Delay(20, ct);
+        return new DateTime(2026, 4, 1);
+    }
+}
+
+// 3. 実装B：テスト用ダミー実装（await せず Task.FromResult で即座に返す）
+public sealed class FakeClock : IServerClock
+{
+    private readonly DateTime _fixedTime;
+    public FakeClock(DateTime fixedTime) => _fixedTime = fixedTime;
+
+    public Task<DateTime> NowAsync(CancellationToken ct = default)
+    {
+        return Task.FromResult(_fixedTime);
+    }
+}
+
+// 4. 呼び出し側：await で Task<DateTime> の中身を取り出す
+public sealed class BillingService
+{
+    private readonly IServerClock _clock;
+    public BillingService(IServerClock clock) => _clock = clock;
+
+    public async Task<string> GetBillingMonthAsync(CancellationToken ct = default)
+    {
+        DateTime now = await _clock.NowAsync(ct);
+        return now.ToString("yyyyMM");
+    }
+}
+
+BillingService billing = new BillingService(new FakeClock(new DateTime(2026, 5, 1)));
+Console.WriteLine("請求年月: " + await billing.GetBillingMonthAsync());
+// 出力: 請求年月: 202605
+```
+
 ---
 
 ### 1-7. WPF の画面とロジックを分ける（MVVM の最小形）
@@ -738,115 +799,9 @@ Console.WriteLine("sealed クラスも普通に new して使える: " + sealedB
 
 ---
 
-## 第2章 省略した書き方 → 基礎編（省略しない形）の逆引き表
-
-新しい C# のコードが読みにくい一番の原因は「省略記法」です。以下の表で、**省略形を見たら基礎編のフル表記に頭の中で戻せる**ようにします。
-
-### 2-1. 省略記法・一覧早見表
-
-| 省略した書き方 | 省略しない形（基礎編の形） | 動作上の注意点（完全に同じでない点） |
-|---|---|---|
-| `var list = new List<Book>();` | `List<Book> list = new List<Book>();` | 同じ。右辺から型をコンパイラが決めて固定する |
-| `List<Book> list = new();` | `List<Book> list = new List<Book>();` | 同じ（左辺の型から右辺の型名を省く） |
-| `List<Book> list = [];` | `List<Book> list = new List<Book>();` | 同じ（空のコレクション式） |
-| `List<string> a = ["A", "B"];` | `List<string> a = new List<string> { "A", "B" };` | 同じ（要素入りのコレクション式） |
-| `First(names)` | `First<string>(names)` | 同じ。引数に型 `T` が出る場合だけ `<string>` を省略可 |
-| `int Double(int x) => x * 2;` | `int Double(int x) { return x * 2; }` | 同じ（1行の式形式メソッド） |
-| `x => x.Price >= 500` | `delegate(Book x) { return x.Price >= 500; }` | 同じ（名前のない小さな関数＝ラムダ式） |
-| `string s = $"価格: {price}円";` | `string s = "価格: " + price + "円";` | 同じ（文字列補間） |
-| `name?.Trim()` | `name == null ? null : name.Trim()` | **違い**: `?.` は `name` を1回しか評価しない |
-| `name ?? "未設定"` | `name != null ? name : "未設定"` | **違い**: `??` は `name` を1回しか評価しない |
-| `name ??= "未設定";` | `if (name == null) { name = "未設定"; }` | 同じ（`null` のときだけ代入） |
-| `if (x is null)` / `is not null` | `if (x == null)` / `x != null` | **違い**: `is null` は独自に上書きされた `==` 演算子の影響を受けない |
-| `string label = n switch { 1 => "一", _ => "他" };` | `switch (n) { case 1: label = "一"; break; ... }` | `switch` 式は値をそのまま返せる（`_` は `default`） |
-| `record Book(string Title, int Price);` | プロパティ＋コンストラクタ＋値比較＋`with`＋`ToString` を持つ型 | **違い**: 値による `==` 比較や `with` 式も自動生成される |
-| `class Box(int size)` | `class Box { public Box(int size) { ... } }` | プライマリコンストラクタ（引数をクラス全体で使える） |
-| `var (book, errors) = Validate(...);` | `var r = Validate(...); var book = r.Book; var errors = r.Errors;` | タプル分解。要らない値は `_` で捨てられる（`var (_, errors) = ...;`） |
-| `namespace MyApp;` | `namespace MyApp { ...ファイル全体... }` | 同じ（ファイルスコープ `namespace`。字下げが1段減る） |
-| `Console.WriteLine("Hi");`（先頭に直書き） | `class Program { static void Main(string[] args) { ... } }` | 同じ（トップレベルステートメント。1プロジェクト1ファイルだけ） |
-| `using StreamWriter w = new(path);` | `using (StreamWriter w = new StreamWriter(path)) { ... }` | **違い**: `{ }` で囲まない代わりに、今いるブロック `{ }` の末尾で自動解放される |
-
----
-
-### 2-2. よく迷う省略記法の「宣言＋使い方＋出力」確認集
-
-#### ① `?.`（null 条件）と `??`（null 合体）
-
-```csharp
-using System;
-
-// 【使い方】null のときと値があるときの両方を比べる
-string? nickname = null;
-string display1 = nickname?.Trim() ?? "名無し";
-Console.WriteLine("nullのとき: " + display1);
-// 出力: nullのとき: 名無し
-
-nickname = "  たろう  ";
-string display2 = nickname?.Trim() ?? "名無し";
-Console.WriteLine("値があるとき: " + display2);
-// 出力: 値があるとき: たろう
-
-nickname = null;
-nickname ??= "ゲスト"; // null のときだけ代入
-Console.WriteLine("??= の後: " + nickname);
-// 出力: ??= の後: ゲスト
-```
-
-#### ② ジェネリックメソッドの `<T>` 省略できる条件
-
-```csharp
-using System;
-using System.Collections.Generic;
-
-// 【宣言】引数に T が出てくるメソッド
-public static class ListHelper
-{
-    public static T FirstItem<T>(List<T> items)
-    {
-        return items[0];
-    }
-}
-
-// 【使い方】省略しない形と省略した形（どちらも同じ結果になる）
-List<string> names = ["坊っちゃん", "こころ"];
-
-string full = ListHelper.FirstItem<string>(names); // 省略しない形
-string omitted = ListHelper.FirstItem(names);      // 引数 names の型から T=string が決まるので省略可
-
-Console.WriteLine($"省略なし={full} / 省略あり={omitted}");
-// 出力: 省略なし=坊っちゃん / 省略あり=坊っちゃん
-```
-
-#### ③ `switch` 式と破棄 `_`
-
-```csharp
-using System;
-
-// 【宣言】enum から日本語表示名を返す switch 式
-public static class StatusLabel
-{
-    public static string ToJapanese(int code) => code switch
-    {
-        0 => "未読",
-        1 => "読書中",
-        2 => "読了",
-        _ => "不明" // _ は「その他すべて（default）」
-    };
-}
-
-// 【使い方】各コードを渡して結果を見る
-Console.WriteLine("0 → " + StatusLabel.ToJapanese(0));
-Console.WriteLine("2 → " + StatusLabel.ToJapanese(2));
-Console.WriteLine("9 → " + StatusLabel.ToJapanese(9));
-// 出力:
-// 0 → 未読
-// 2 → 読了
-// 9 → 不明
-```
-
----
-
 ## 次のステップ
 
-ここまでで「素直に書く力（基礎編）」と「モダンな C# で綺麗に書き、省略記法も読む力（発展編）」がそろいました。
-さらに **実務レベルの設計規律（`elysion-ii/dev-standards`）を当てるとコードがどう変わるか** を見比べたいときは、**[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)** へ進んでください。
+ここまでで「素直に書く力（基礎編）」と「モダンな C# で綺麗に書く力（発展編）」がそろいました。
+
+- **実務レベルの設計規律（`elysion-ii/dev-standards`）を当てるとコードがどう変わるか**を見比べたいとき → **[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)**
+- **他人のコードに出てくる記号・宣言枠・暗黙ルール・省略記法を逆引きしたいとき** → **[④ 読み方編（`04-reading.md`）](./04-reading.md)**

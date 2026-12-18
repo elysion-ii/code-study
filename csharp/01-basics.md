@@ -1042,6 +1042,124 @@ Console.WriteLine(File.ReadAllText(logPath));
 
 ---
 
+### 4-5. 待ち時間のある処理を扱う（同期処理 vs 非同期 `Task` / `async` / `await`）
+
+処理が **「CPU とメモリの内側で一瞬で終わるか」** それとも **「外側（ファイル・DB・通信・待機）とやり取りして待ち時間が発生するか」** で、`Task` を使わない同期メソッドか、`Task` を使う非同期メソッドかを選びます（**排他な3択**）。
+
+| 処理の種類 | 戻り値の型 | 呼び出し方 | 代表例 |
+|---|---|---|---|
+| **メモリ内の計算・変換**（待ち時間なし） | `void`・`string`・`int` 等（`Task` を使わない） | そのまま呼ぶ（`await` なし） | 文字列結合、四則演算、`List<T>` 操作 |
+| **外部との入出力（I/O）**（待ち時間あり） | `Task`（戻り値なし）／`Task<T>`（戻り値あり） | `await` を付けて呼ぶ | 自分の PC 内のファイル読み書き（SSD/HDD へのアクセス）、DB 問い合わせ、Web API 通信、一定時間の待機 |
+| **例外：重い CPU 計算**（数秒かかる集計など） | `Task` / `Task<T>`（`Task.Run` で包む） | `await` を付けて呼ぶ | 大量データの集計や画像加工を別スレッドへ逃がして画面フリーズを防ぐ場合 |
+
+- **なぜ待ち時間のない処理には `Task` を付けないのか**:
+  - 待ち時間がない処理を `Task` にすると、余分なメモリ確保や状態管理のオーバーヘッドが発生し、呼び出し側にも不要な `await` を強制してしまうためです。
+- **なぜ `void` や `async void` ではなく `Task` / `Task<T>` にするのか**:
+  1. **スレッドを占有しない**: 通信やファイル待ちの間、スレッドを解放して画面のフリーズやサーバーの詰まりを防ぎます。
+  2. **完了を待てる（`await` できる）**: `async void` は投げっぱなしになり完了を待てませんが、`Task` なら「保存が終わってから完了メッセージを出す」と順序を保証できます。
+  3. **エラーを安全に受け止められる**: 処理中に起きた例外を `Task` が保持し、`await` 地点で再発生させるため `try / catch` で捕まえられます（`async void` 内で捕まえなかった例外はアプリ全体が落ちます。`async void` は WPF のボタン押下などのイベントハンドラだけに限り、必ず中で `try / catch` します）。
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace MyApp
+{
+    public class SyncAndAsyncService
+    {
+        // 1. 同期（戻り値あり）：メモリ内の文字列加工だけなので Task も async も付けない
+        public static string FormatUserLabel(string userName, bool isActive)
+        {
+            if (isActive)
+            {
+                return userName;
+            }
+            return userName + "（無効）";
+        }
+
+        // 2. 同期（戻り値なし）：メモリ上のリストへ追加するだけなので void
+        public void AddTaxIncludedPrice(List<int> prices, int basePrice)
+        {
+            int total = (int)(basePrice * 1.1m);
+            prices.Add(total);
+        }
+
+        // 3. 非同期（戻り値あり Task<string>）：外部の応答待ちを模擬
+        public async Task<string> FetchServerMessageAsync(bool shouldFail)
+        {
+            await Task.Delay(50);
+            if (shouldFail)
+            {
+                throw new InvalidOperationException("サーバー応答エラー");
+            }
+            return "取得OK";
+        }
+
+        // 4. 非同期（戻り値なし Task）：完了待ちは必要だが返す値はない
+        public async Task SaveLogAsync(string message)
+        {
+            await Task.Delay(30);
+            Console.WriteLine("保存完了: " + message);
+        }
+
+        // 5. 例外：重い CPU 計算を Task.Run で別スレッドへ逃がす
+        public async Task<int> CalcHeavySumAsync(int max)
+        {
+            int sum = await Task.Run(delegate
+            {
+                int total = 0;
+                for (int i = 1; i <= max; i++)
+                {
+                    total = total + i;
+                }
+                return total;
+            });
+            return sum;
+        }
+    }
+
+    public class Program
+    {
+        public static async Task Main(string[] args)
+        {
+            SyncAndAsyncService service = new SyncAndAsyncService();
+
+            // 同期処理は await なしでそのまま呼ぶ
+            string label = SyncAndAsyncService.FormatUserLabel("山田太郎", false);
+            List<int> prices = new List<int>();
+            service.AddTaxIncludedPrice(prices, 1000);
+            Console.WriteLine("同期: " + label + " / 税込=" + prices[0]);
+
+            // 非同期処理は await を付けて完了を待ち、例外は try / catch で捕まえる
+            string message = await service.FetchServerMessageAsync(false);
+            await service.SaveLogAsync(message);
+
+            int heavySum = await service.CalcHeavySumAsync(100);
+            Console.WriteLine("重い計算結果: " + heavySum);
+
+            try
+            {
+                await service.FetchServerMessageAsync(true);
+            }
+            catch (InvalidOperationException ex)
+            {
+                Console.WriteLine("捕捉したエラー: " + ex.Message);
+            }
+        }
+    }
+}
+// 出力:
+// 同期: 山田太郎（無効） / 税込=1100
+// 保存完了: 取得OK
+// 重い計算結果: 5050
+// 捕捉したエラー: サーバー応答エラー
+```
+
+- **関連**: 途中で処理をキャンセルできる `CancellationToken` は [② 発展編（`02-advanced.md` 1-8）](./02-advanced.md#1-8-非同期処理を途中で止められるようにするcancellationtoken)、修飾子の並び順や `interface` での非同期ルールは [④ 読み方編（`04-reading.md`）](./04-reading.md) で整理しています。
+
+---
+
 ## 第5章 画面付きアプリ（WPF）へつなぐ
 
 ### 5-1. コンソールと WPF の一番の違い
@@ -1205,7 +1323,7 @@ namespace MyWpfApp
 
 - **つまずきやすい点**:
   - `List<string>` を `BooksListBox.ItemsSource` に入れても、後から `Add` したときに画面は自動更新されません。画面に出す一覧は `ObservableCollection<T>` を使います。
-  - ボタン処理で `await` を使うときは、メソッドに `async` を付け、中で `try / catch` しておきます（`async void` 内で捕まえなかった例外はアプリごと落ちます）。
+  - ボタン処理で `await` を使うときは、メソッドに `async` を付け、中で `try / catch` しておきます（`async void` 内で捕まえなかった例外はアプリごと落ちます。詳しくは [4-5](#4-5-待ち時間のある処理を扱う同期処理-vs-非同期-task--async--await) を参照してください）。
 
 ---
 
@@ -1225,4 +1343,4 @@ namespace MyWpfApp
 ## 次のステップ
 
 この基礎編だけで、コンソールも WPF も1人で動かせるようになります。
-「もっと短く綺麗に書きたい」「他人のコードにある省略記法を読みたい」と感じたら、次は **[② 発展編（`02-advanced.md`）](./02-advanced.md)** に進んでください。
+「もっと短く綺麗に書きたい」と感じたら **[② 発展編（`02-advanced.md`）](./02-advanced.md)** へ、他人のコードの記号や省略記法を読みたいときは **[④ 読み方編（`04-reading.md`）](./04-reading.md)** へ進んでください。
