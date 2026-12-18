@@ -1,6 +1,6 @@
-# Hono の教科書 ② 発展編（綺麗な書き方と省略記法）
+# Hono の教科書 ② 発展編（綺麗な書き方へのステップアップ）
 
-> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) で動かせるようになった Hono API を、**Zod バリデーション・ミドルウェア・型安全な Context・パラメータ化 DB アクセス**で綺麗に整理し、現場でよく見る Hono の省略記法も読めるようになること。
+> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) で動かせるようになった Hono API を、**Zod バリデーション・ミドルウェア・型安全な Context・パラメータ化 DB アクセス**で綺麗に整理できるようになること（現場の省略記法・暗黙ルールは **[④ 読み方編（`04-reading.md`）](./04-reading.md)** を参照）。
 >
 > - **確認方法**: すべて `await app.request(...)` ＋ `console.log`（`// 出力: ...` 付き）で動きを確かめられます。
 
@@ -16,7 +16,6 @@
   - [1-4. 業務エラーをすっきり投げて捕まえる（HTTPException と app.onError）](#1-4-業務エラーをすっきり投げて捕まえるhttpexception-と-apponerror)
   - [1-5. データベースへ安全にアクセスする（パラメータ化クエリ）](#1-5-データベースへ安全にアクセスするパラメータ化クエリ)
   - [1-6. API の型をフロントエンドと共有する（Hono RPC hc）](#1-6-api-の型をフロントエンドと共有するhono-rpc-hc)
-- [第2章 Hono でよく出会う省略記法 → 基礎編（省略しない形）の逆引き表](#第2章-hono-でよく出会う省略記法--基礎編省略しない形の逆引き表)
 
 ---
 
@@ -311,18 +310,7 @@ main();
 
 ---
 
-## 第2章 Hono でよく出会う省略記法 → 基礎編（省略しない形）の逆引き表
-
-| 省略した書き方 | 省略しない形（基礎編の形） | 動作上の注意点 |
-|---|---|---|
-| `app.get("/hi", (c) => c.json({ ok: true }))` | `app.get("/hi", function (c: Context): Response { return c.json({ ok: true }, 200); })` | `c.json(obj)` の第2引数省略時は `200` |
-| `const app = new Hono().get(...).post(...);` | `const app = new Hono(); app.get(...); app.post(...);` | **違い**: チェーンでつなぐと `typeof app` に全ルート型が蓄積され `hc`（RPC）が効く |
-| `const { id } = c.req.param();` | `const id: string = c.req.param("id");` | 引数なしの `c.req.param()` は全パラメータのオブジェクトを返す |
-| `const body = c.req.valid("json");` | `zValidator` ミドルウェア通過後に検証済み値を取得 | ミドルウェアを通っていないルートでは使えない |
-| `app.basePath("/api")` | 全ルートの先頭に `"/api"` を手動で書く | プレフィックス付きの新しい Hono インスタンスを返す |
-
----
-
 ## 次のステップ
 
-`elysion-ii/dev-standards`（v5.0.1 時点）の `web-api.md`・`security.md` 等を Hono へ適用した3段階比較は、**[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)** に進んでください。
+- **`elysion-ii/dev-standards`（v5.0.1 時点）の `web-api.md`・`security.md` 等を Hono へ適用した3段階比較**を見たいとき → **[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)**
+- **他人の Hono コードに出てくる記号・宣言枠・暗黙ルール・省略記法を逆引きしたいとき** → **[④ 読み方編（`04-reading.md`）](./04-reading.md)**

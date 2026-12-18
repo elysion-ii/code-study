@@ -1,8 +1,8 @@
-# TypeScript の教科書 ② 発展編（綺麗な書き方と省略記法）
+# TypeScript の教科書 ② 発展編（綺麗な書き方へのステップアップ）
 
-> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) で動くものを書けるようになったあとに、**型安全で壊れにくいモダン TypeScript への書き換え判断基準**と、**他人のコードに出てくる省略記法を基礎編の形に戻して読む力**を身につけること。
+> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) で動くものを書けるようになったあとに、**型安全で壊れにくいモダン TypeScript への書き換え判断基準**を身につけること。
 >
-> - **引き方**: 自分のコードを綺麗に直したいとき → **第1章**／読んでいるコードの省略記法が分からないとき → **第2章**
+> - **引き方**: 自分のコードを綺麗に直したいとき → **第1章**／他人のコードの記号・省略記法を読みたいとき → **[④ 読み方編（`04-reading.md`）](./04-reading.md)**
 > - **コードの見方**: 基礎編と同じく **宣言 → 作成 → 操作 → `console.log`（`// 出力: ...` 付き）** を1セットにしています。
 
 ---
@@ -18,7 +18,6 @@
   - [1-5. テストで外部依存を差し替える（依存の注入 vs そのまま使う関数）](#1-5-テストで外部依存を差し替える依存の注入-vs-そのまま使う関数)
   - [1-6. 非同期処理を途中で止める（AbortController・AbortSignal）](#1-6-非同期処理を途中で止めるabortcontrollerabortsignal)
   - [1-7. 型の再利用と安全な変形（ジェネリクス・Pick・Omit・Partial・Record）](#1-7-型の再利用と安全な変形ジェネリクスpickomitpartialrecord)
-- [第2章 省略した書き方 → 基礎編（省略しない形）の逆引き表](#第2章-省略した書き方--基礎編省略しない形の逆引き表)
 
 ---
 
@@ -384,51 +383,7 @@ console.log("更新後:", updated, "/ 先頭:", firstItem([draft, updated])?.pri
 
 ---
 
-## 第2章 省略した書き方 → 基礎編（省略しない形）の逆引き表
-
-### 2-1. 省略記法・一覧早見表
-
-| 省略した書き方 | 省略しない形（基礎編の形） | 動作上の注意点（完全に同じでない点） |
-|---|---|---|
-| `const n = 500;` | `const n: number = 500;` | 同じ。右辺から型を推論する |
-| `(x: number) => x * 2` | `function (x: number) { return x * 2; }` | **違い**: アロー関数は自分専用の `this` を持たず外側の `this` を引き継ぐ |
-| `const { title, price } = book;` | `const title = book.title; const price = book.price;` | オブジェクト分割代入 |
-| `const [first, second] = list;` | `const first = list[0]; const second = list[1];` | 配列分割代入 |
-| `{ ...book, price: 400 }` | `Object.assign({}, book, { price: 400 })` | 浅いコピー（ネストされた中身のオブジェクトは共有される） |
-| `{ title, price }` | `{ title: title, price: price }` | 同じ（変数名とキー名が一致するときの短縮プロパティ） |
-| `` `${title}: ${price}円` `` | `title + ": " + price + "円"` | 同じ（テンプレートリテラル） |
-| `user?.name` | `user === null \|\| user === undefined ? undefined : user.name` | **違い**: `user` を1回しか評価しない |
-| `name ?? "名無し"` | `name !== null && name !== undefined ? name : "名無し"` | **違い**: `0` や `""` では右辺にならず、`null`/`undefined` のときだけ右辺になる（`\|\|` と違う） |
-| `name ??= "ゲスト";` | `if (name === null \|\| name === undefined) { name = "ゲスト"; }` | 同じ |
-| `price >= 1000 ? "高" : "安"` | `if (price >= 1000) { ... } else { ... }` | 三項演算子（値だけを2択で選ぶ） |
-| `const cfg = { port: 3000 } satisfies Config;` | 型チェックしつつリテラル型 `3000` を保つ | `const cfg: Config = ...` と違い、より具体的な推論型を失わない |
-| `type K = keyof Book;` | `"id" \| "title" \| "priceYen"` | 型のキー名をユニオン型で取り出す |
-
-### 2-2. よく迷う省略記法の「使い方＋出力」確認（`??` と `||` の違い・分割代入）
-
-```ts
-// ① ?? と || の決定的な違い（0 や "" の扱い）
-const stockZero: number = 0;
-console.log("0 || 99 =", stockZero || 99); // 0 は偽扱いなので 99 になる（バグのもと！）
-console.log("0 ?? 99 =", stockZero ?? 99); // null/undefined ではないので 0 のまま
-// 出力:
-// 0 || 99 = 99
-// 0 ?? 99 = 0
-
-// ② 分割代入＋デフォルト値＋オプショナルチェーン
-interface User {
-  readonly name: string;
-  readonly nickname?: string;
-}
-
-const user: User = { name: "太郎" };
-const { name, nickname = "未設定" } = user;
-console.log(`名前=${name} / ニックネーム=${nickname} / 長さ=${user.nickname?.length ?? 0}`);
-// 出力: 名前=太郎 / ニックネーム=未設定 / 長さ=0
-```
-
----
-
 ## 次のステップ
 
-`elysion-ii/dev-standards`（v5.0.1 時点）の共有ルールを TypeScript に適用した比較を見るには、**[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)** に進んでください。
+- **`elysion-ii/dev-standards`（v5.0.1 時点）の共有ルールを TypeScript に適用した比較**を見たいとき → **[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)**
+- **他人のコードに出てくる記号・宣言枠・暗黙ルール・省略記法を逆引きしたいとき** → **[④ 読み方編（`04-reading.md`）](./04-reading.md)**

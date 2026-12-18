@@ -1,6 +1,6 @@
-# React の教科書 ② 発展編（綺麗な書き方と省略記法）
+# React の教科書 ② 発展編（綺麗な書き方へのステップアップ）
 
-> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) で動かせるようになった React 画面を、**矛盾しない状態設計・カスタムフック・クリーンアップ付き非同期取得・Zod フォーム**へ引き上げ、現場の JSX / React 省略記法も基礎編の形に戻して読めるようになること。
+> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) で動かせるようになった React 画面を、**矛盾しない状態設計・カスタムフック・クリーンアップ付き非同期取得・Zod フォーム**へ引き上げられるようになること（現場の JSX / React 省略記法・暗黙ルールは **[④ 読み方編（`04-reading.md`）](./04-reading.md)** を参照）。
 
 ---
 
@@ -14,7 +14,6 @@
   - [1-4. アンマウント・連打で壊れない非同期取得（AbortController クリーンアップ）](#1-4-アンマウント連打で壊れない非同期取得abortcontroller-クリーンアップ)
   - [1-5. フォーム送信と Zod 入力検証（onSubmit ＋ preventDefault）](#1-5-フォーム送信と-zod-入力検証onsubmit--preventdefault)
   - [1-6. 表示専用コンポーネントとコールバック props](#1-6-表示専用コンポーネントとコールバック-props)
-- [第2章 React でよく出会う省略記法 → 基礎編（省略しない形）の逆引き表](#第2章-react-でよく出会う省略記法--基礎編省略しない形の逆引き表)
 
 ---
 
@@ -287,21 +286,7 @@ export function BookRow({ id, title, onDelete }: BookRowProps): ReactElement {
 
 ---
 
-## 第2章 React でよく出会う省略記法 → 基礎編（省略しない形）の逆引き表
-
-| 省略した書き方 | 省略しない形（基礎編の形） | 動作上の注意点 |
-|---|---|---|
-| `const [count, setCount] = useState(0);` | `const s = useState<number>(0); const count = s[0]; const setCount = s[1];` | 配列分割代入。初期値 `0` から型 `<number>` も推論される |
-| `function Card({ title, price }: Props)` | `function Card(props: Props) { const title = props.title; ... }` | props のオブジェクト分割代入 |
-| `setBooks([...books, newBook])` | `const next = books.slice(); next.push(newBook); setBooks(next);` | スプレッドで新しい配列を作って渡す |
-| `setBooks((prev) => [...prev, newBook])` | 直前の最新 State `prev` を受け取って次を返す関数型更新 | **違い**: 連続更新しても古い State を上書きしない |
-| `{books.map((b) => <li key={b.id}>{b.title}</li>)}` | `for...of` で `ReactElement[]` に積んで `{listItems}` | 配列をそのまま JSX 要素の配列へ変換する |
-| `{isError && <p>エラー</p>}` | `let el = null; if (isError) { el = <p>エラー</p>; }` | **注意**: 左辺が数値 `0` だと画面に `0` が表示される。必ず `count > 0 && ...` のように `boolean` にする |
-| `{isLoading ? <p>読込中</p> : <List />}` | `if (isLoading) { ... } else { ... }` | 三項演算子による2択描画 |
-| `onClick={() => onDelete(id)}` | `function handleClick() { onDelete(id); }` を渡す | 引数付きコールバックを呼ぶためのインラインアロー関数 |
-
----
-
 ## 次のステップ
 
-`elysion-ii/dev-standards`（v5.0.1 時点）の共有ルールを React へ適用した3段階比較は、**[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)** に進んでください。
+- **`elysion-ii/dev-standards`（v5.0.1 時点）の共有ルールを React へ適用した3段階比較**を見たいとき → **[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)**
+- **他人の React / JSX コードに出てくる記号・宣言枠・暗黙ルール・省略記法を逆引きしたいとき** → **[④ 読み方編（`04-reading.md`）](./04-reading.md)**
