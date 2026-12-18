@@ -6,26 +6,27 @@
 
 ## 言語・フレームワーク一覧
 
-各フォルダはすべて同じ **4冊フォーマット（①基礎編 → ②発展編 → ③`dev-standards` 編 ＋ いつでも引ける ④読み方編）** で統一しています。
+全フォルダとも **1テーマ1ファイル構成**（`00-glossary.md`・`basics/`・`advanced/`・`reading.md`・`dev-standards.md`）で統一しています。
 アプリの種類ごとの技術構成・言語の役割・Web 3方式の違いを見渡すときは [`app-architecture-map.md`](./app-architecture-map.md) を参照してください。
 
 | フォルダ | 対象 | 扱うゴール | 入口 |
 |---|---|---|---|
-| **`csharp/`** | **C# / .NET（コンソール → WPF）** | 省略なしの最小構成で1人でコンソール・WPF アプリを作り、モダン C# と `dev-standards` へ引き上げる | [`csharp/README.md`](./csharp/README.md) |
+| **`csharp/`** | **C# / .NET（コンソール → WPF）** | 1テーマ1ファイルの基礎・発展・翻訳カード辞書と `dev-standards`（v6.0.0）を学ぶ | [`csharp/README.md`](./csharp/README.md) |
 | **`typescript/`** | **TypeScript 言語本体** | 省略なしの最小 TypeScript でデータ処理・非同期通信を書き、モダン TS・省略記法・`dev-standards` へ引き上げる | [`typescript/README.md`](./typescript/README.md) |
 | **`hono/`** | **Hono（Web API）** | 最小の HTTP API を1人で動かしてから、Zod 検証・DB・ミドルウェア、`dev-standards`（`web-api.md` 等）へ引き上げる | [`hono/README.md`](./hono/README.md) |
 | **`react/`** | **React（UI）** | `useState` とイベントで動く画面を作ってから、カスタムフック・型安全な状態設計、`dev-standards` のロジック分離へ引き上げる | [`react/README.md`](./react/README.md) |
 
 ---
 
-## 全フォルダ共通の4冊フォーマット
+## 全フォルダ共通の役割分担
 
-| 冊子 | ファイル名 | 開くタイミング |
+| 冊子 / フォルダ | パス | 開くタイミング |
 |---|---|---|
-| **① 基礎編** | `01-basics.md` | **まず1人で動くものを作りたいとき**。省略記法を使わず、明示的な最小構成だけで部品の選び方と使い方を引く |
-| **② 発展編** | `02-advanced.md` | **動くコードを綺麗に直したいとき**。基礎編からモダンで壊れにくい書き方へのステップアップを引く |
-| **③ `dev-standards` 編** | `03-dev-standards.md` | **`elysion-ii/dev-standards`（v5.0.1 時点）に沿った実務レベルの書き方を見たいとき**。同じミニ機能の3段階比較とルール別逆引きを引く |
-| **④ 読み方編** | `04-reading.md` | **他人のコードが読めないとき（学習のどの段階でも）**。記号・宣言枠・暗黙ルール・省略記法を基礎編の形へ戻して引く |
+| **辞書** | `00-glossary.md` | **専門用語の意味がわからないとき**。日常語での言い換えを引く |
+| **① 基礎編** | `basics/*.md` | **まず1人で動くものを作りたいとき**。省略なしの最小構成で部品の選び方と使い方を引く |
+| **② 発展編** | `advanced/*.md` | **動くコードを綺麗に直したいとき**。基礎編から壊れにくい書き方へのステップアップを引く |
+| **③ 読み方編** | `reading.md` | **他人のコードが読めないとき（学習のどの段階でも）**。記号・暗黙ルール・省略記法を日本語に翻訳して引く |
+| **④ `dev-standards` 編** | `dev-standards.md` | **`elysion-ii/dev-standards`（v6.0.0 時点）に沿った実務レベルの書き方を見たいとき** |
 
 ---
 
