@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **① 基礎編** | [`01-basics.md`](./01-basics.md) | **まず1人で動く React 画面を作りたいとき** | 省略なしの最小構成だけ（`function` コンポーネント・`props`・`useState`・`onClick`/`onChange`・配列コピー更新・`useEffect` 初回取得） |
 | **② 発展編** | [`02-advanced.md`](./02-advanced.md) | **画面を綺麗に整理したいとき** | 状態ユニオン型・派生値・カスタムフック・`AbortController` クリーンアップ・Zod フォーム |
-| **③ `dev-standards` 編** | [`03-dev-standards.md`](./03-dev-standards.md) | **`elysion-ii/dev-standards`（v5.0.1 時点）の共有ルールに沿った画面設計を見たいとき** | UI 委譲＋表示判断のテスト容易化・ライフタイム管理・認可境界/XSS 防止の3段階書き比べ ＋ ルール別逆引き表 |
+| **③ `dev-standards` 編** | [`03-dev-standards.md`](./03-dev-standards.md) | **`elysion-ii/dev-standards`（v6.0.0 時点）の共有ルールに沿った画面設計を見たいとき** | UI 委譲＋表示判断のテスト容易化・ライフタイム管理・認可境界/XSS 防止の3段階書き比べ ＋ ルール別逆引き表 |
 | **④ 読み方編** | [`04-reading.md`](./04-reading.md) | **他人の React / JSX コードが読めないとき（学習のどの段階でも）** | JSX 記号・宣言枠・暗黙ルール（`children`/boolean props 等）・省略記法→基礎編の形・親子間の追い方 |
 
 ---

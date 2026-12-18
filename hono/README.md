@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **① 基礎編** | [`01-basics.md`](./01-basics.md) | **まず1人で動く Web API を作りたいとき** | 省略なしの最小構成だけ（`new Hono()`・`app.get`/`post`/`put`/`delete`・`c.req.param`/`query`/`json`・`c.json`・`app.route`・`app.onError`） |
 | **② 発展編** | [`02-advanced.md`](./02-advanced.md) | **API を型安全・綺麗に整えたいとき** | `zValidator`・ミドルウェア・`Bindings`/`Variables`・`HTTPException`・パラメータ化 SQL・Hono RPC |
-| **③ `dev-standards` 編** | [`03-dev-standards.md`](./03-dev-standards.md) | **`elysion-ii/dev-standards`（v5.0.1 時点）の `web-api.md` 等に沿った書き方を見たいとき** | RFC 9457 Problem Details・上限付きページネーション・`bodyLimit`・認可境界の3段階書き比べ ＋ ルール別逆引き表 |
+| **③ `dev-standards` 編** | [`03-dev-standards.md`](./03-dev-standards.md) | **`elysion-ii/dev-standards`（v6.0.0 時点）の `web-api.md` 等に沿った書き方を見たいとき** | RFC 9457 Problem Details・上限付きページネーション・`bodyLimit`・認可境界の3段階書き比べ ＋ ルール別逆引き表 |
 | **④ 読み方編** | [`04-reading.md`](./04-reading.md) | **他人の Hono コードが読めないとき（学習のどの段階でも）** | `(c, next)`・パス`:id`・宣言枠・暗黙ステータス `200`・チェーン/省略記法・ミドルウェア横断の追い方 |
 
 ---

@@ -288,5 +288,5 @@ export function BookRow({ id, title, onDelete }: BookRowProps): ReactElement {
 
 ## 次のステップ
 
-- **`elysion-ii/dev-standards`（v5.0.1 時点）の共有ルールを React へ適用した3段階比較**を見たいとき → **[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)**
+- **`elysion-ii/dev-standards`（v6.0.0 時点）の共有ルールを React へ適用した3段階比較**を見たいとき → **[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)**
 - **他人の React / JSX コードに出てくる記号・宣言枠・暗黙ルール・省略記法を逆引きしたいとき** → **[④ 読み方編（`04-reading.md`）](./04-reading.md)**

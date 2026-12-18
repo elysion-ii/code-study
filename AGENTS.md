@@ -8,20 +8,23 @@
 
 | パス | 役割 |
 |---|---|
-| `README.md` | リポジトリ全体の案内、全フォルダ一覧、共通4冊フォーマットの説明 |
+| `README.md` | リポジトリ全体の案内、全フォルダ一覧、共通フォーマットの説明 |
 | `AGENTS.md` | 全フォルダ共通の執筆・編集の合格基準と `dev-standards` 基準バージョン |
 | `CLAUDE.md` | `@AGENTS.md` への参照 |
-| `<lang-or-fw>/README.md` | その言語・フレームワークの4冊の使い分けと学習の進め方 |
-| `<lang-or-fw>/01-basics.md` | 基礎編：省略のない明示的な最小構成だけで、まず1人で動くものを作るための逆引き |
-| `<lang-or-fw>/02-advanced.md` | 発展編：基礎編からの綺麗な書き方への書き換え判断基準 |
-| `<lang-or-fw>/03-dev-standards.md` | `dev-standards` 編：`elysion-ii/dev-standards` 準拠の3段階比較（基礎 → 発展 → 準拠）とルール別逆引き |
-| `<lang-or-fw>/04-reading.md` | 読み方編：記号・宣言枠・暗黙ルール・省略記法から基礎編の形への逆引き、複合分解とファイル横断の追い方 |
+| `<lang-or-fw>/README.md` | その言語・フレームワークの目次と使い分け |
+| `<lang-or-fw>/00-glossary.md` | 先に知っておくことば（日常語の辞書） |
+| `<lang-or-fw>/basics/*.md` | 基礎編：1テーマ1ファイル。省略のない明示的な最小構成だけで、まず1人で動くものを作るための逆引き |
+| `<lang-or-fw>/advanced/*.md` | 発展編：1テーマ1ファイル。基礎編からの綺麗な書き方への書き換え判断基準 |
+| `<lang-or-fw>/reading.md` | 読み方編（翻訳カード辞書）：記号・宣言枠・暗黙ルール・省略記法を3〜5行で日本語訳する |
+| `<lang-or-fw>/dev-standards.md` | `dev-standards` 編：`elysion-ii/dev-standards` 準拠の3段階比較（基礎 → 発展 → 準拠）とルール別逆引き |
 
-現在の対象フォルダ: `csharp/`・`typescript/`・`hono/`・`react/`。新しい言語・フレームワークを追加するときは、ルート直下に小文字 kebab-case のフォルダを作成し、同じ5ファイル構成（`README.md`・`01-basics.md`・`02-advanced.md`・`03-dev-standards.md`・`04-reading.md`）を配置してルート `README.md` と本節の一覧を更新する。
+現在の対象フォルダ: `csharp/`・`typescript/`・`hono/`・`react/`。
+- `csharp/` は上記の **1テーマ1ファイル構成** を採用している。`typescript/`・`hono/`・`react/` は旧4冊構成（`01-basics.md`・`02-advanced.md`・`03-dev-standards.md`・`04-reading.md`）のまま残っており、順次この新構成へ移行する。
+- 新しい言語・フレームワークを追加するときは、ルート直下に小文字 kebab-case のフォルダを作成し、1テーマ1ファイル構成を配置してルート `README.md` と本節の一覧を更新する。
 
 ## 2. `dev-standards` の基準バージョン
 
-- 現在の基準: **`elysion-ii/dev-standards` v5.0.1**
+- 現在の基準: **`elysion-ii/dev-standards` v6.0.0**
 - 各フォルダの `03-dev-standards.md` は、基準バージョンの実ファイル（`dist/rules/`・`dist/templates/`）を根拠に記述する（記憶による補完は実際のルールと食い違うため）。
 - 基準バージョンに専用スタックルールが存在しない言語・フレームワーク（例：TypeScript・Hono・React）では、共有ルール（`standard.md`・`web-api.md`・`remote-calls.md`・`security.md`・`values.md` 等）の適用例であることを冒頭に明記する（存在しないスタックルールを推測で作らないため）。
 - 基準バージョンを更新するときは、ルート `AGENTS.md`・ルート `README.md`・全フォルダの `README.md` と `03-dev-standards.md` のバージョン表記と本文を同一の変更で更新する。
@@ -38,8 +41,9 @@
 
 ### 3.2 コード例の基準
 - **最小構成かつ自己完結**: 説明対象の部品だけを含む最小コードとし、必要な `using` / `import` 宣言を含める（手元のプロジェクトへ貼ってそのまま動かせる状態を保つため）。
-- **宣言・操作・結果確認を1セットにする**: コンソール・スクリプト例は「宣言 → 作成 → 操作 → 出力関数（`Console.WriteLine` / `console.log` 等）による操作前後の値確認（`// 出力: ...` コメント付き）」を同一ブロックに並べる。UI 例（WPF・React）は操作前後の画面表示・一覧・通知の変化を、API 例（Hono）はリクエストとレスポンス（ステータスコード・JSON）の変化を明記する（宣言だけでは値の動きが追えないため）。
-- **`01-basics.md` の構文制約（フォルダごとの網羅一覧）**: 基礎編のコードブロックは明示的なフル表記のみで書く。以下の省略記法は `02-advanced.md` および `04-reading.md` の対象とし、`01-basics.md` には使わない（初学者に構文の省略と部品の役割を同時に負わせないため）。
+- **宣言・操作・結果確認を1セットにする（`basics/`・`advanced/`）**: コンソール・スクリプト例は「宣言 → 作成 → 操作 → 出力関数（`Console.WriteLine` / `console.log` 等）による操作前後の値確認（`// 出力: ...` コメント付き）」を同一ブロックに並べる。C# は `namespace` ＋ `Program.Main` でそのままコンパイルできる形にする（型宣言の後ろにトップレベル実行文を置かない）。UI 例（WPF・React）は操作前後の画面変化を、API 例（Hono）はリクエストとレスポンス（ステータス・JSON）の変化を明記する。
+- **`reading.md` は短い翻訳カードにする**: `reading.md` には `Main` などの枠を置かず、「前提 → 日本語で読むと → 省略しないと → 注意」の3〜5行のカードだけを並べ、動かして学ぶ部分は `basics/`・`advanced/` へリンクする。
+- **基礎編（`basics/`・`01-basics.md`）の構文制約（フォルダごとの網羅一覧）**: 基礎編のコードブロックは明示的なフル表記のみで書く。以下の省略記法は発展編および読み方編の対象とし、基礎編には使わない（ただし C# の `basics/11-linq-record.md` のように `record`・LINQ 自体を学ぶ専用ファイルは除く）。
   - **`csharp/01-basics.md`**: 型推論 `var`、ターゲット型 `new()`、コレクション式 `[]`、式形式メンバ・ラムダ式 `=>`、LINQ、トップレベルステートメント、ファイルスコープ `namespace`、`using var`
   - **`typescript/01-basics.md`・`hono/01-basics.md`・`react/01-basics.md`**: アロー関数 `=>`（JSX のイベント渡しを除く）、配列高階メソッド連鎖（`map` / `filter` / `reduce` / `find`、ただし React の一覧描画の最小 `map` は例外とする場合は理由を明記）、オブジェクト・配列の分割代入、スプレッド構文 `...`、オプショナルチェーン `?.`、Null 合体 `??` / `??=`、三項演算子 `? :`、`satisfies`
 

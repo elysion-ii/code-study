@@ -385,5 +385,5 @@ console.log("更新後:", updated, "/ 先頭:", firstItem([draft, updated])?.pri
 
 ## 次のステップ
 
-- **`elysion-ii/dev-standards`（v5.0.1 時点）の共有ルールを TypeScript に適用した比較**を見たいとき → **[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)**
+- **`elysion-ii/dev-standards`（v6.0.0 時点）の共有ルールを TypeScript に適用した比較**を見たいとき → **[③ `dev-standards` 編（`03-dev-standards.md`）](./03-dev-standards.md)**
 - **他人のコードに出てくる記号・宣言枠・暗黙ルール・省略記法を逆引きしたいとき** → **[④ 読み方編（`04-reading.md`）](./04-reading.md)**

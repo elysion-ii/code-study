@@ -1,8 +1,8 @@
 # TypeScript の教科書 ③ `dev-standards` 編
 
-> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) と [② 発展編（`02-advanced.md`）](./02-advanced.md) の TypeScript コードに、`elysion-ii/dev-standards`（**v5.0.1 時点**）の共有ルールを適用すると **具体的にどこがどう変わるのか** を、3段階比較とルール別逆引きで理解すること。
+> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) と [② 発展編（`02-advanced.md`）](./02-advanced.md) の TypeScript コードに、`elysion-ii/dev-standards`（**v6.0.0 時点**）の共有ルールを適用すると **具体的にどこがどう変わるのか** を、3段階比較とルール別逆引きで理解すること。
 >
-> - **基準バージョンと適用範囲**: 本書は **`elysion-ii/dev-standards` v5.0.1 時点**に基づいています。v5.0.1 には TypeScript 専用のスタックルールファイルは存在しないため、共有ルール（`standard.md`・`values.md`・`remote-calls.md`・`security.md`）を TypeScript へ適用した実践例として記述しています。
+> - **基準バージョンと適用範囲**: 本書は **`elysion-ii/dev-standards` v6.0.0 時点**に基づいています。v6.0.0 には TypeScript 専用のスタックルールファイルは存在しないため、共有ルール（`standard.md`・`values.md`・`remote-calls.md`・`security.md`）を TypeScript へ適用した実践例として記述しています。
 > - **コードの見方**: すべての題材に宣言・作成・操作・`console.log`（`// 出力: ...` 付き）を載せています。
 
 ---
@@ -313,7 +313,7 @@ console.log("準拠 延滞件数=" + overdue.length + " / 先頭=" + overdue[0]?
 
 ## 第2部 `dev-standards` 共有ルール → TypeScript の書き方 逆引き表
 
-| ルール（出典：v5.0.1） | 守るもの | やりがちな書き方（NG） | `dev-standards` 準拠（OK） |
+| ルール（出典：v6.0.0） | 守るもの | やりがちな書き方（NG） | `dev-standards` 準拠（OK） |
 |---|---|---|---|
 | **Declared Mutation** (`standard.md`) | 知らないうちに値が書き換わらない | `books.sort()` で引数の配列を破壊 | `readonly`・`readonly T[]`・`toSorted()`・新オブジェクト返却 |
 | **External Input / Enforce Invariants** (`standard.md`) | 未検証データが内部へ流れない | `JSON.parse(s) as Book` | 入口で `unknown` を Zod 検証し、検査済み型（`BookDraft`）だけ下流へ渡す |

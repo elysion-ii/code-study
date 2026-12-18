@@ -1,8 +1,8 @@
 # React の教科書 ③ `dev-standards` 編
 
-> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) と [② 発展編（`02-advanced.md`）](./02-advanced.md) の React コードに、`elysion-ii/dev-standards`（**v5.0.1 時点**）の共有ルールを適用すると **具体的にどこがどう変わるのか** を、3段階比較とルール別逆引きで理解すること。
+> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) と [② 発展編（`02-advanced.md`）](./02-advanced.md) の React コードに、`elysion-ii/dev-standards`（**v6.0.0 時点**）の共有ルールを適用すると **具体的にどこがどう変わるのか** を、3段階比較とルール別逆引きで理解すること。
 >
-> - **基準バージョンと適用範囲**: 本書は **`elysion-ii/dev-standards` v5.0.1 時点**に基づいています。v5.0.1 には React 専用のスタックルールファイルは存在しないため、共有ルール（`standard.md`・`remote-calls.md`・`security.md`・`values.md`）を React へ適用した実践例として記述しています。
+> - **基準バージョンと適用範囲**: 本書は **`elysion-ii/dev-standards` v6.0.0 時点**に基づいています。v6.0.0 には React 専用のスタックルールファイルは存在しないため、共有ルール（`standard.md`・`remote-calls.md`・`security.md`・`values.md`）を React へ適用した実践例として記述しています。
 
 ---
 
@@ -256,7 +256,7 @@ export function SafeNote({ noteText }: { readonly noteText: string }): ReactElem
 
 ## 第2部 `dev-standards` 共有ルール → React の書き方 逆引き表
 
-| ルール（出典：v5.0.1） | 守るもの | やりがちな書き方（NG） | `dev-standards` 準拠（OK） |
+| ルール（出典：v6.0.0） | 守るもの | やりがちな書き方（NG） | `dev-standards` 準拠（OK） |
 |---|---|---|---|
 | **Delegate from UI handlers** (`standard.md`) | UI と業務ロジックの癒着を防ぐ | `onClick` 内に複雑な計算・検証を直書き | ハンドラは入力転送と呼び出しだけにし、判断は純粋関数へ委譲 |
 | **Keep presentation decisions testable** (`standard.md`) | 画面を描画せず表示ロジックを検証できる | JSX 内の三項演算子で色・文言・有効状態を計算 | `decideXxx(...)` のような純粋関数へ切り出し単体テストする |

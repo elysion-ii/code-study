@@ -1,8 +1,8 @@
 # Hono の教科書 ③ `dev-standards` 編
 
-> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) と [② 発展編（`02-advanced.md`）](./02-advanced.md) の Hono API に、`elysion-ii/dev-standards`（**v5.0.1 時点**）の共有ルールを適用すると **具体的にどこがどう変わるのか** を、3段階比較とルール別逆引きで理解すること。
+> **この教科書のゴール**: [① 基礎編（`01-basics.md`）](./01-basics.md) と [② 発展編（`02-advanced.md`）](./02-advanced.md) の Hono API に、`elysion-ii/dev-standards`（**v6.0.0 時点**）の共有ルールを適用すると **具体的にどこがどう変わるのか** を、3段階比較とルール別逆引きで理解すること。
 >
-> - **基準バージョンと適用範囲**: 本書は **`elysion-ii/dev-standards` v5.0.1 時点**に基づいています。v5.0.1 には Hono 専用のスタックルールファイルは存在しないため、共有ルール（`web-api.md`・`standard.md`・`security.md`・`db.md`・`values.md`）を Hono へ適用した実践例として記述しています。
+> - **基準バージョンと適用範囲**: 本書は **`elysion-ii/dev-standards` v6.0.0 時点**に基づいています。v6.0.0 には Hono 専用のスタックルールファイルは存在しないため、共有ルール（`web-api.md`・`standard.md`・`security.md`・`db.md`・`values.md`）を Hono へ適用した実践例として記述しています。
 > - **確認方法**: すべて `await app.request(...)` ＋ `console.log`（`// 出力: ...` 付き）で確認できます。
 
 ---
@@ -453,7 +453,7 @@ demo();
 
 ## 第2部 `dev-standards` 共有ルール → Hono の書き方 逆引き表
 
-| ルール（出典：v5.0.1） | 守るもの | やりがちな書き方（NG） | `dev-standards` 準拠（OK） |
+| ルール（出典：v6.0.0） | 守るもの | やりがちな書き方（NG） | `dev-standards` 準拠（OK） |
 |---|---|---|---|
 | **Uniform Error Format & Status** (`web-api.md`) | クライアントが機械的にエラー処理できる | `200 OK` に `{ ok: false }` を包む／ルートごとに形式が違う | RFC 9457 Problem Details（`application/problem+json`）＋適切な `4xx`/`5xx` |
 | **Bounded & Paginated Collections** (`web-api.md`) | 大量件数での枯渇・ページ重複防止 | 無制限 `SELECT *`、`limit` 上限なし | サーバー側 `MAX_PAGE_SIZE` 強制＋決定的全順序ソート |
